@@ -17,8 +17,9 @@
 		C695C6852ED5E06D00D1BEED /* ProofreadingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C695C6842ED5E06800D1BEED /* ProofreadingService.swift */; };
 		C695C6A42ED5EC9700D1BEED /* ProofAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C695C6A32ED5EC9100D1BEED /* ProofAppDelegate.swift */; };
 		C695C6A82ED5ECEE00D1BEED /* ServiceHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C695C6A72ED5ECED00D1BEED /* ServiceHandler.swift */; };
-		C695C6C62ED60F6900D1BEED /* Proof.icon in Resources */ = {isa = PBXBuildFile; fileRef = C695C6C52ED60F6900D1BEED /* Proof.icon */; };
 		C695C6C82ED6102900D1BEED /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C695C6C72ED6102900D1BEED /* Assets.xcassets */; };
+		C6FB90332FDCC4120096272F /* MacEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB90322FDCC4120096272F /* MacEditor.swift */; };
+		C6FB90352FDCC6E40096272F /* Proof.icon in Resources */ = {isa = PBXBuildFile; fileRef = C6FB90342FDCC6E40096272F /* Proof.icon */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -50,8 +51,9 @@
 		C695C6842ED5E06800D1BEED /* ProofreadingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProofreadingService.swift; sourceTree = "<group>"; };
 		C695C6A32ED5EC9100D1BEED /* ProofAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProofAppDelegate.swift; sourceTree = "<group>"; };
 		C695C6A72ED5ECED00D1BEED /* ServiceHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceHandler.swift; sourceTree = "<group>"; };
-		C695C6C52ED60F6900D1BEED /* Proof.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Proof.icon; sourceTree = "<group>"; };
 		C695C6C72ED6102900D1BEED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C6FB90322FDCC4120096272F /* MacEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacEditor.swift; sourceTree = "<group>"; };
+		C6FB90342FDCC6E40096272F /* Proof.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Proof.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,6 +109,7 @@
 		C695C69F2ED5EC5B00D1BEED /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				C6FB90322FDCC4120096272F /* MacEditor.swift */,
 				C66D61EB2EE8599D006882BB /* SettingsView.swift */,
 				C68055992EE86E3E0064E06A /* ProofreadingView.swift */,
 			);
@@ -120,7 +123,7 @@
 				C66D42DF2F30F3320069DB13 /* ServicesMenu.strings */,
 				C66D42CE2F30EEA40069DB13 /* Localizable.xcstrings */,
 				C695C6C72ED6102900D1BEED /* Assets.xcassets */,
-				C695C6C52ED60F6900D1BEED /* Proof.icon */,
+				C6FB90342FDCC6E40096272F /* Proof.icon */,
 			);
 			path = "Supporting Files";
 			sourceTree = "<group>";
@@ -199,7 +202,7 @@
 			files = (
 				C695C6C82ED6102900D1BEED /* Assets.xcassets in Resources */,
 				C66D42E02F30F3320069DB13 /* ServicesMenu.strings in Resources */,
-				C695C6C62ED60F6900D1BEED /* Proof.icon in Resources */,
+				C6FB90352FDCC6E40096272F /* Proof.icon in Resources */,
 				C66D42CF2F30EEA40069DB13 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -217,6 +220,7 @@
 				C695C6852ED5E06D00D1BEED /* ProofreadingService.swift in Sources */,
 				C66D42E52F310FC20069DB13 /* ProofingGoal.swift in Sources */,
 				C695C67F2ED5D6F800D1BEED /* ProofApp.swift in Sources */,
+				C6FB90332FDCC4120096272F /* MacEditor.swift in Sources */,
 				C66D61EA2EE8597C006882BB /* ConfigurationService.swift in Sources */,
 				C695C6A42ED5EC9700D1BEED /* ProofAppDelegate.swift in Sources */,
 			);
@@ -373,7 +377,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1.2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = CGBRB86RM7;
@@ -399,7 +403,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = mhroshev.Proof;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -421,7 +425,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1.2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = CGBRB86RM7;
@@ -447,7 +451,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = mhroshev.Proof;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

@@ -8,6 +8,7 @@
 import Foundation
 
 class ConfigurationService {
+    
     static let shared = ConfigurationService()
 
     private let defaults = UserDefaults.standard

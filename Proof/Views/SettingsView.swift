@@ -40,7 +40,8 @@ class SettingsViewModel {
     func testConnection() {
         testStatus = .progress
 
-        proofread(text: "Hello", apiUrl: apiUrl, apiKey: apiKey, model: model) { [weak self] success, response in
+        let messages = [["role": "user", "content": "Hello"]]
+        proofread(messages: messages, apiUrl: apiUrl, apiKey: apiKey, model: model) { [weak self] success, response in
             DispatchQueue.main.async {
                 if success {
                     self!.testStatus = .success

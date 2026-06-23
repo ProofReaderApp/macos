@@ -7,11 +7,12 @@
 
 import Foundation
 
-func proofread(text: String,
+@discardableResult
+func proofread(messages: [[String: String]],
                apiUrl: String? = nil,
                apiKey: String? = nil,
                model: String? = nil,
-               completion: @escaping (Bool, String) -> Void) {
+               completion: @escaping (Bool, String) -> Void) -> URLSessionDataTask? {
 
     let config = ConfigurationService.shared
     let resolvedApiUrl = apiUrl ?? config.apiUrl
@@ -21,7 +22,7 @@ func proofread(text: String,
     let isConfigured = !resolvedApiUrl.isEmpty && !resolvedApiKey.isEmpty && !resolvedModel.isEmpty
     guard isConfigured else {
         complete(completion, success: false)
-        return
+        return nil
     }
 
     var urlString = resolvedApiUrl
@@ -34,7 +35,7 @@ func proofread(text: String,
 
     guard let endpointURL = URL(string: urlString) else {
         complete(completion, success: false)
-        return
+        return nil
     }
 
     var request = URLRequest(url: endpointURL)
@@ -44,22 +45,21 @@ func proofread(text: String,
 
     let body: [String: Any] = [
         "model": resolvedModel,
-        "messages": [
-            [
-                "role": "user",
-                "content": text
-            ]
-        ]
+        "messages": messages
     ]
     
     do {
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
     } catch {
         complete(completion, success: false)
-        return
+        return nil
     }
 
     let task = URLSession.shared.dataTask(with: request) { data, response, urlError in
+        if let error = urlError as? URLError, error.code == .cancelled {
+            return
+        }
+        
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200, let data = data else {
             complete(completion, success: false)
             return
@@ -76,7 +76,14 @@ func proofread(text: String,
                 return
             }
             
-            complete(completion, success: true, result: content)
+            let pattern = "(?s)<thought>.*?</thought>"
+            let cleanContent = content.replacingOccurrences(
+                of: pattern,
+                with: "",
+                options: .regularExpression
+            )
+
+            complete(completion, success: true, result: cleanContent)
             return
 
         } catch {
@@ -86,6 +93,7 @@ func proofread(text: String,
     }
     
     task.resume()
+    return task
 }
 
 func complete(_ completion: @escaping (Bool, String) -> Void, success: Bool, result: String = "") {

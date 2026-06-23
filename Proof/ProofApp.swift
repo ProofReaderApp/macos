@@ -9,6 +9,7 @@ import SwiftUI
 
 @Observable
 class ProofModel {
+    
     var isLoading = false
     var showSettings = false
     private var isConfigured = ConfigurationService.shared.isConfigured

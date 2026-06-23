@@ -8,6 +8,7 @@
 import Foundation
 
 enum ProofingGoal: String, CaseIterable, Identifiable {
+    
     case fixGrammar
     case professional
     case friendly

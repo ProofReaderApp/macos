@@ -30,13 +30,17 @@ class ServiceHandler: NSObject {
         CFRunLoopRunInMode(.defaultMode, 0.1, false)
 
         guard let originalText = pasteboard.string(forType: .string) else { return }
-        let prompt = ProofingGoal.fixGrammar.promptText + "\n\n" + originalText
         
         var processedResult: String?
         let dispatchGroup = DispatchGroup()
         dispatchGroup.enter()
         
-        proofread(text: prompt, completion: { status, text in
+        let messages = [
+            ["role": "system", "content": ProofingGoal.fixGrammar.promptText],
+            ["role": "user", "content": originalText]
+        ]
+        
+        proofread(messages: messages, completion: { status, text in
             processedResult = text
             dispatchGroup.leave()
         })

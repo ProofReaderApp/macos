@@ -53,4 +53,4 @@ Select any text in any application (Notes, TextEdit, Browser, etc.), then select
 *   An API Key from an OpenAI-compatible provider (ChatGPT, Gemini, Ollama, etc.).
 
 ## License
-Licensed under Apache 2.0 license.
+See `LICENSE` file.

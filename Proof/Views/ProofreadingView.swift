@@ -10,25 +10,76 @@ import SwiftUI
 // MARK: - ViewModel
 @Observable
 class ProofreadingModel {
+    
+    var task: URLSessionDataTask?
     var originalText: String = ""
     var proofreadText: String = ""
-    var selectedGoal: ProofingGoal = .fixGrammar
+    var selectedGoal: ProofingGoal = .fixGrammar {
+        didSet {
+            showDiff = (selectedGoal == .fixGrammar)
+        }
+    }
+    var showDiff: Bool = true
     var isLoading = false
     
+    var conversationHistory: [[String: String]] = []
+    var lastProofreadOriginalText: String = ""
+    var hasCurrentResult: Bool = false
+    var isFollowingUp: Bool = false
+    var followUpText: String = ""
+    
     func reset() {
+        task?.cancel()
         originalText = ""
         proofreadText = ""
+        conversationHistory = []
+        lastProofreadOriginalText = ""
+        hasCurrentResult = false
+        followUpText = ""
+        isLoading = false
+        isFollowingUp = false
     }
     
     func runProofreading() {
         guard !originalText.isEmpty && ConfigurationService.shared.isConfigured else { return }
         
         isLoading = true
-        let fullPrompt = selectedGoal.promptText + "\n\n" + originalText
+        hasCurrentResult = false
         
-        proofread(text: fullPrompt) { [weak self] status, text in
-            self!.proofreadText = text
-            self!.isLoading = false
+        conversationHistory = [
+            ["role": "system", "content": selectedGoal.promptText],
+            ["role": "user", "content": originalText]
+        ]
+        
+        task = proofread(messages: conversationHistory) { [weak self] status, text in
+            guard let self = self else { return }
+            self.proofreadText = text
+            if status {
+                self.conversationHistory.append(["role": "assistant", "content": text])
+                self.hasCurrentResult = true
+                self.lastProofreadOriginalText = self.originalText
+            }
+            self.isLoading = false
+        }
+    }
+    
+    func runFollowUp() {
+        guard !followUpText.isEmpty && ConfigurationService.shared.isConfigured && !conversationHistory.isEmpty else { return }
+        
+        isFollowingUp = true
+        conversationHistory.append(["role": "user", "content": followUpText])
+        
+        task = proofread(messages: conversationHistory) { [weak self] status, text in
+            guard let self = self else { return }
+            if status {
+                self.proofreadText = text
+                self.conversationHistory.append(["role": "assistant", "content": text])
+                self.followUpText = ""
+            } else {
+                self.proofreadText = text
+                self.conversationHistory.removeLast()
+            }
+            self.isFollowingUp = false
         }
     }
 }
@@ -44,7 +95,7 @@ struct ProofreadingView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             
-            Section(header:
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     sectionHeader("Goal")
                     Spacer()
@@ -57,7 +108,7 @@ struct ProofreadingView: View {
                     .buttonStyle(.plain)
                     .help("Settings")
                 }
-            ) {
+                
                 Picker(String(""), selection: $vm.selectedGoal) {
                     ForEach(ProofingGoal.allCases) { goal in
                         Text(goal.title).tag(goal)
@@ -68,7 +119,7 @@ struct ProofreadingView: View {
                 .frame(width: 200)
             }
             
-            Section(header:
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     sectionHeader("Original Text")
                     Spacer()
@@ -81,8 +132,14 @@ struct ProofreadingView: View {
                     .buttonStyle(.borderless)
                     .help("Clear all text")
                 }
-            ) {
-                styledEditor($vm.originalText, height: 150)
+                
+                MacEditor(content: $vm.originalText, isResult: false)
+                    .frame(height: 150)
+                    .cornerRadius(6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
                     .focused($focused)
                     .onAppear {
                         DispatchQueue.main.async {
@@ -98,7 +155,7 @@ struct ProofreadingView: View {
                     Label("Run Proofreading", systemImage: "wand.and.stars")
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(vm.originalText.isEmpty || vm.isLoading)
+                .disabled(vm.originalText.isEmpty || vm.isLoading || vm.isFollowingUp)
                 
                 if vm.isLoading {
                     ProgressView()
@@ -107,8 +164,54 @@ struct ProofreadingView: View {
                 }
             }
             
-            Section(header: sectionHeader("Result")) {
-                styledEditor(.constant(vm.proofreadText), height: 150)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    sectionHeader("Result")
+                    Spacer()
+                    Toggle("Show Diff", isOn: $vm.showDiff)
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                }
+                
+                MacEditor(
+                    content: $vm.proofreadText,
+                    isResult: true,
+                    oldTextForDiff: vm.lastProofreadOriginalText,
+                    isDiffMode: vm.showDiff
+                )
+                .frame(height: 150)
+                .cornerRadius(6)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                )
+            }
+            
+            if vm.hasCurrentResult {
+                HStack {
+                    TextField("Follow up...", text: $vm.followUpText)
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(vm.isLoading || vm.isFollowingUp)
+                        .onSubmit {
+                            if !vm.isLoading && !vm.isFollowingUp {
+                                vm.runFollowUp()
+                            }
+                        }
+                    
+                    if vm.isFollowingUp {
+                        ProgressView()
+                            .controlSize(.small)
+                            .padding(.horizontal, 4)
+                    } else {
+                        Button {
+                            vm.runFollowUp()
+                        } label: {
+                            Image(systemName: "paperplane.fill")
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(vm.followUpText.isEmpty || vm.isLoading)
+                    }
+                }
             }
             
             Divider()
@@ -143,23 +246,10 @@ func sectionHeader(_ title: LocalizedStringKey) -> some View {
         .foregroundStyle(.secondary)
 }
 
-@ViewBuilder
-func styledEditor(_ text: Binding<String>, height: CGFloat) -> some View {
-    TextEditor(text: text)
-        .font(.system(size: 14))
-        .frame(height: height)
-        .padding(4)
-        .background(Color(nsColor: .textBackgroundColor))
-        .cornerRadius(6)
-        .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-        )
-}
-
 // MARK: - Preview
 #Preview {
     struct Preview: View {
+        
         @State var show = false
 
         var body: some View {

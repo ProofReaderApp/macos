@@ -1,12 +1,12 @@
 {
   "fill" : {
-    "solid" : "srgb:0.83742,0.83744,0.83743,1.00000"
+    "solid" : "srgb:0.22745,0.56078,0.48235,1.00000"
   },
   "groups" : [
     {
       "layers" : [
         {
-          "image-name" : "icon.png",
+          "image-name" : "icon.svg",
           "name" : "icon"
         }
       ],
