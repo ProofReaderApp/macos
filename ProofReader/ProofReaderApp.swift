@@ -33,6 +33,7 @@ struct ProofReaderApp: App {
     
     @NSApplicationDelegateAdaptor(ProofReaderAppDelegate.self) var appDelegate
     @State var proofModel = AppModel()
+    @State var updater = UpdaterModel()
     
     init() {
         appDelegate.processingCallback = proofModel.updateStatus
@@ -48,6 +49,7 @@ struct ProofReaderApp: App {
                 }
             }
             .frame(width: 400)
+            .environment(updater)
         }
         .menuBarExtraStyle(.window)
     }

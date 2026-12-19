@@ -15,6 +15,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if grep -q REPLACE_WITH_SPARKLE_PUBLIC_ED_KEY "ProofReader/Supporting Files/Info.plist"; then
+    echo "Set SUPublicEDKey in Info.plist to the public key printed by Sparkle's generate_keys first." >&2
+    exit 1
+fi
+
 if [[ $# -gt 0 ]]; then
     sed -i '' -E "s/\"(MARKETING_VERSION|CURRENT_PROJECT_VERSION)\": \"[^\"]+\"/\"\1\": \"$1\"/" ProofReader.xcodeproj/project.xcproj
 fi

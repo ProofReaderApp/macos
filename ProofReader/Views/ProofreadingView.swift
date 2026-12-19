@@ -98,6 +98,7 @@ struct ProofreadingView: View {
     
     @Binding var showSettings: Bool
     
+    @Environment(UpdaterModel.self) var updater
     @State var vm = ProofreadingModel()
     @FocusState var focused
 
@@ -108,6 +109,16 @@ struct ProofreadingView: View {
                 HStack {
                     sectionHeader("Goal")
                     Spacer()
+                    if updater.isUpdateAvailable {
+                        Button {
+                            updater.checkForUpdates()
+                        } label: {
+                            Label("Update Available", systemImage: "arrow.down.circle.fill")
+                                .font(.caption)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Install the new version of ProofReader")
+                    }
                     Button(action: {
                         showSettings = true
                     }) {
@@ -276,6 +287,7 @@ func sectionHeader(_ title: LocalizedStringKey) -> some View {
         var body: some View {
             ProofreadingView(showSettings: $show)
                 .frame(width: 400)
+                .environment(UpdaterModel(startingUpdater: false))
         }
     }
 

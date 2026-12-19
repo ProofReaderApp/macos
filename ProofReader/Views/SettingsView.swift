@@ -29,12 +29,23 @@ class SettingsViewModel {
     }
 
     var testStatus = TestResult.unknown
+    private(set) var didSave = false
     
     private var task: URLSessionDataTask?
     private var testID = 0
+    private var saved: (apiUrl: String, apiKey: String, model: String)
 
     var isComplete: Bool {
         return !apiUrl.isEmpty && !apiKey.isEmpty && !model.isEmpty
+    }
+
+    var isConfigured: Bool {
+        return !saved.apiUrl.isEmpty && !saved.apiKey.isEmpty && !saved.model.isEmpty
+    }
+
+    /// Only a configuration that passed the connection test is saved, even if it did not change.
+    var canSave: Bool {
+        return testStatus == .success && !didSave
     }
 
     init() {
@@ -42,12 +53,15 @@ class SettingsViewModel {
         self.apiUrl = config.apiUrl
         self.apiKey = config.apiKey
         self.model = config.model
+        self.saved = (config.apiUrl, config.apiKey, config.model)
     }
     
     func save() {
         ConfigurationService.shared.apiUrl = apiUrl
         ConfigurationService.shared.apiKey = apiKey
         ConfigurationService.shared.model = model
+        saved = (apiUrl, apiKey, model)
+        didSave = true
     }
 
     func cancelTest() {
@@ -55,6 +69,7 @@ class SettingsViewModel {
         task = nil
         testID += 1
         testStatus = .unknown
+        didSave = false
     }
 
     func testConnection() {
@@ -78,6 +93,7 @@ struct SettingsView: View {
     
     var onClose: () -> Void = {}
     
+    @Environment(UpdaterModel.self) var updater
     @State var vm = SettingsViewModel()
     @FocusState var focused
     
@@ -147,6 +163,45 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(vm.testStatus == .success ? .green : .red)
                 }
+                
+                Spacer()
+                
+                Button {
+                    vm.save()
+                } label: {
+                    if vm.didSave {
+                        Label("Saved", systemImage: "checkmark")
+                    } else {
+                        Text("Save")
+                            .frame(minWidth: 50)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+                .disabled(!vm.canSave)
+                .help("Save the configuration after a successful connection test")
+            }
+            
+            Divider()
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Updates", systemImage: "arrow.down.circle.fill")
+                    .font(.headline)
+                
+                Text("Version \(updater.version)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            
+            HStack {
+                Toggle("Check Automatically", isOn: Bindable(updater).automaticallyChecksForUpdates)
+                
+                Spacer()
+                
+                Button("Check Now") {
+                    updater.checkForUpdates()
+                }
+                .disabled(!updater.canCheckForUpdates)
             }
             
             Divider()
@@ -160,23 +215,17 @@ struct SettingsView: View {
                 
                 Spacer()
                 
-                if ConfigurationService.shared.isConfigured {
-                    Button("Cancel") {
+                // Unsaved configuration edits are dropped; the update settings already apply as they change.
+                if vm.isConfigured {
+                    Button {
                         vm.cancelTest()
                         onClose()
+                    } label: {
+                        Text("Close")
+                            .frame(minWidth: 50)
                     }
                     .keyboardShortcut(.cancelAction)
                 }
-                
-                Button {
-                    vm.save()
-                    onClose()
-                } label: {
-                    Text("Save & Close")
-                        .frame(minWidth: 80)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(vm.testStatus != .success)
             }
         }
         .padding(20)
@@ -190,4 +239,5 @@ struct SettingsView: View {
 #Preview {
     SettingsView(onClose: {})
         .frame(width: 400)
+        .environment(UpdaterModel(startingUpdater: false))
 }

@@ -46,16 +46,16 @@ Swift and SwiftUI, a `MenuBarExtra` app with a macOS Service for the system-wide
 | Folder                            | Contents                                                       |
 |-----------------------------------|--------------------------------------------------------------- |
 | `ProofReader/Views`               | Proofreading and settings views, the diff-aware text editor    |
-| `ProofReader/Services`            | API client, macOS Service handler, settings storage, word diff |
+| `ProofReader/Services`            | API client, macOS Service handler, settings, diff, updater     |
 | `ProofReader/Enums`               | Proofreading goals and their prompts                           |
 | `ProofReader/Supporting Files`    | Info.plist (Service definition), localizations, app icon       |
-| `scripts`                         | Release script, also run by the GitHub workflow                |
+| `scripts`                         | Release and appcast scripts, also run by the GitHub workflow   |
 
 ## Building
 
 Open `ProofReader.xcodeproj` in Xcode, select the **ProofReader** scheme and **My Mac**, then **Run** (Cmd+R).
 
-### Release
+### Build release DMG
 
 1. Install [create-dmg](https://github.com/create-dmg/create-dmg): `brew install create-dmg`.
 2. Install the **Developer ID Application** certificate for the team into the login keychain.
@@ -64,6 +64,31 @@ Open `ProofReader.xcodeproj` in Xcode, select the **ProofReader** scheme and **M
    xcrun notarytool store-credentials ProofReader --apple-id <apple-id> --team-id CGBRB86RM7
    ```
 4. `scripts/release.sh [version]` builds the app signed with Developer ID and packs it into a notarized and stapled `build/ProofReader-<version>.dmg`. Passing a version updates `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` first.
+
+#### Signing DMG and generating appcast
+
+To sign updates on your Mac, import the existing private key (ask a maintainer for the key file) into your login keychain. ProofReader's key is kept under its own keychain account, `proofreader`, so Sparkle keys of other apps stay untouched.
+
+1. Download `Sparkle-<version>.tar.xz` from the [Sparkle releases](https://github.com/sparkle-project/Sparkle/releases) and extract it.
+2. Import the key:
+   ```sh
+   <Sparkle>/bin/generate_keys --account proofreader -f <key file>
+   ```
+3. Check that it prints the same public key as `SUPublicEDKey` in `Info.plist`, then delete the key file:
+   ```sh
+   <Sparkle>/bin/generate_keys --account proofreader -p
+   ```
+
+To hand the key to someone else, or to set the repository secret again, export it with `generate_keys --account proofreader -x <file>`.
+
+With the release setup above done and the key installed:
+
+```sh
+scripts/release.sh 2.1.0
+SPARKLE_BIN=<Sparkle>/bin scripts/appcast.sh 2.1.0 build/ProofReader-2.1.0.dmg "Release notes"
+```
+
+This writes `build/ProofReader-2.1.0.dmg` and `build/appcast.xml`, signed with the key from the keychain. To publish by hand, attach both files to a GitHub release tagged `v2.1.0`, the tag the appcast's download link points to. `release.sh` also bumps the version in the project file; commit that change.
 
 ## Requirements
 
